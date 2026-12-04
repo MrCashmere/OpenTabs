@@ -1,0 +1,8 @@
+{
+  "name": "opentabs",
+  "version": "1.0.0",
+  "description": "An ArkUI Ultra Thin floating tab bar.",
+  "main": "Index.ets",
+  "license": "Apache-2.0",
+  "dependencies": {}
+}

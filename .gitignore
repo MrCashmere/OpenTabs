@@ -1,0 +1,13 @@
+.DS_Store
+.idea/
+.hvigor/
+.ohpm/
+oh_modules/
+build/
+local.properties
+*.hap
+*.har
+*.p12
+*.p7b
+*.cer
+/opentabs/BuildProfile.ets
