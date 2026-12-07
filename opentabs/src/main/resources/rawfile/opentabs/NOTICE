@@ -1,0 +1,4 @@
+OpenTabs prism sampling is adapted from
+AndroidLiquidGlass, Copyright 2025 Kyant (https://github.com/Kyant0/AndroidLiquidGlass)
+and HarmonyOSLiquidGlass, Copyright 2026 Liugt (https://github.com/Liu-gt/HarmonyOSLiquidGlass).
+Changes include localized sampling, an independent glyph mask, and a clear center.

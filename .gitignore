@@ -4,6 +4,7 @@
 .ohpm/
 oh_modules/
 build/
+.cxx/
 local.properties
 *.hap
 *.har

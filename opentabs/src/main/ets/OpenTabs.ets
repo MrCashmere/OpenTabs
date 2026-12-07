@@ -1,4 +1,5 @@
 import { curves, LengthMetrics } from '@kit.ArkUI';
+import { PrismStrength, PrismSurface } from './PrismSurface';
 import {
   DOCK_BAR_HEIGHT, DOCK_CAPSULE_INSET, DOCK_DRAG_THRESHOLD_VP,
   DOCK_PRESS_DAMPING, DOCK_PRESS_STIFFNESS, DOCK_RELEASE_DAMPING, DOCK_RELEASE_STIFFNESS,
@@ -29,6 +30,15 @@ const ACTION_BUTTON_TINT: string = '#BF0A59F7';
 
 @Component
 struct DockCapsule {
+  @Prop @Watch('resetPrism') backgroundNode: string = '';
+  @Prop @Watch('resetPrism') prismEnabled: boolean = true;
+  @Prop @Watch('resetPrism') prismStrength: PrismStrength = PrismStrength.High;
+  @State private prismVisible: boolean = false;
+  private readonly railNode: string = 'OpenTabsRail-' + this.getUniqueId();
+  private readonly symbolsNode: string = 'OpenTabsSymbols-' + this.getUniqueId();
+  private readonly prismSurface: PrismSurface = new PrismSurface(
+    (): DockIndicatorTransform => this.currentTransform(),
+    (visible: boolean): void => { this.prismVisible = visible; });
   @Prop @Watch('onVisibleTabsChanged') visibleTabs: number[] = FOUR_TABS;
   @Prop @Watch('onActiveTabChanged') activeTab: number = 0;
   @Prop @Watch('onSideChanged') actionOnRight: boolean = true;
@@ -67,7 +77,12 @@ struct DockCapsule {
     this.indicatorSlot = this.activeSlot();
   }
 
+  private resetPrism(): void {
+    this.abortGesture(false);
+  }
+
   aboutToDisappear(): void {
+    this.prismSurface.disconnect();
     this.abortGesture(false);
   }
 
@@ -118,6 +133,7 @@ struct DockCapsule {
   }
 
   private releasePress(slot: number, velocity: number): void {
+    this.prismSurface.stop();
     this.spring(DOCK_RELEASE_STIFFNESS, DOCK_RELEASE_DAMPING, 0, (): void => {
       this.pressProgress = 0;
       this.velocityX = 0;
@@ -140,6 +156,7 @@ struct DockCapsule {
     if (animated) {
       this.releasePress(target, 0);
     } else {
+      this.prismSurface.stop();
       this.pressProgress = 0;
       this.velocityX = 0;
       this.dragDx = 0;
@@ -243,6 +260,10 @@ struct DockCapsule {
     this.cancelled = event.touches.length > 1;
     if (!this.cancelled && this.downSlot >= 0) {
       const targetSlot: number = this.downSlot;
+      if (this.prismEnabled && this.backgroundNode.length > 0) {
+        this.prismSurface.expose(this.getUIContext(), this.backgroundNode, this.railNode, this.symbolsNode,
+          this.prismStrength);
+      }
       this.spring(DOCK_PRESS_STIFFNESS, DOCK_PRESS_DAMPING, 0, (): void => {
         this.pressProgress = 1;
         this.velocityX = 0;
@@ -287,6 +308,7 @@ struct DockCapsule {
         this.indicatorSlot = clampedSlot;
         this.dragDx = dx;
       });
+      this.prismSurface.invalidate();
     }
   }
 
@@ -386,7 +408,24 @@ struct DockCapsule {
             .hitTestBehavior(HitTestMode.None)
             .accessibilityLevel('no')
 
-          if (immersiveMaterialUsable()) {
+          if (this.prismEnabled && this.backgroundNode.length > 0) {
+            Stack() {
+              XComponent({ type: XComponentType.TEXTURE, controller: this.prismSurface })
+                .width('100%')
+                .height('100%')
+                .backgroundColor(Color.Transparent)
+                .hitTestBehavior(HitTestMode.None)
+                .accessibilityLevel('no')
+            }
+            .width('100%')
+            .height('100%')
+            .borderRadius(this.currentTransform().borderRadius)
+            .clip(true)
+            .opacity(this.prismVisible ? this.clampedPress() : 0)
+            .hitTestBehavior(HitTestMode.None)
+            .accessibilityLevel('no')
+          }
+          if (immersiveMaterialUsable() && !this.prismVisible) {
             WithTheme({ theme: GLASS_THEME, colorMode: this.darkMode ? ThemeColorMode.DARK : ThemeColorMode.LIGHT }) {
               Toggle({ type: ToggleType.Button, isOn: false })
                 .width('100%')
@@ -505,6 +544,7 @@ struct DockCapsule {
       }
       .width('100%')
       .height(DOCK_BAR_HEIGHT)
+      .id(this.symbolsNode)
       .padding({ left: DOCK_CAPSULE_INSET, right: DOCK_CAPSULE_INSET })
       .translate({ x: this.currentTransform().panelOffsetX, y: 0 })
       .scale({
@@ -520,6 +560,7 @@ struct DockCapsule {
           .onActionUpdate((event: GestureEvent): void => {
             if (this.gestureActive && this.dragging && !this.cancelled && !this.reducedMotion()) {
               this.velocityX = event.velocityX;
+              this.prismSurface.invalidate();
             }
           })
           .onActionEnd((): void => {
@@ -545,6 +586,7 @@ struct DockCapsule {
     .direction(Direction.Ltr)
     .width('100%')
     .height(DOCK_BAR_HEIGHT + 2 * LENS_OVERFLOW)
+    .id(this.railNode)
     .clip(false)
     .hoverEffect(HoverEffect.None)
     .hitTestBehavior(HitTestMode.None)
@@ -553,6 +595,9 @@ struct DockCapsule {
 
 @Component
 export struct OpenTabs {
+  @Prop backgroundNode: string = '';
+  @Prop prismEnabled: boolean = true;
+  @Prop prismStrength: PrismStrength = PrismStrength.High;
   @Prop activeTab: number = 0;
   @Prop action: OpenTabsAction = OpenTabsAction.Primary;
   @Prop @Watch('onActionOnRightChanged') actionOnRight: boolean = true;
@@ -585,6 +630,9 @@ export struct OpenTabs {
       space: { main: LengthMetrics.vp(BAR_GAP) }
     }) {
       DockCapsule({
+        backgroundNode: this.backgroundNode,
+        prismEnabled: this.prismEnabled,
+        prismStrength: this.prismStrength,
         visibleTabs: this.action === OpenTabsAction.Secondary ? TABS_WITH_CENTER_ACTION : FOUR_TABS,
         activeTab: FOUR_TABS.includes(this.activeTab) ? this.activeTab : 0,
         actionOnRight: this.renderedActionOnRight,

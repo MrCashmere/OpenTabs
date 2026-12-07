@@ -1,3 +1,4 @@
+export { PrismStrength } from './src/main/ets/PrismSurface';
 export { OpenTabs, OpenTabsAction } from './src/main/ets/OpenTabs';
 export {
   HOLDING_HAND_BOTH,

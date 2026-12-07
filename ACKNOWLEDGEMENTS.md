@@ -1,6 +1,9 @@
 ## 致谢（Acknowledgements）
 
-本项目「全新悬浮底栏」的物理按压玻璃交互设计与弹簧动画曲线参数参考了以下开源项目（鸿蒙端代码均为基于 HarmonyOS ArkUI / `uiMaterial.ImmersiveMaterial` 的独立重写实现）：
+OpenTabs 的按压交互、弹簧参数与边缘光学算法参考了以下项目：
+
+- **[HarmonyOSLiquidGlass](https://github.com/Liu-gt/HarmonyOSLiquidGlass)** by Liugt（Apache-2.0）  
+  边缘着色器参考其七点采样和色散参数，采用独立页签轮廓纹理、局部背景采样与透明中心。
 
 - **[AndroidLiquidGlass (Backdrop)](https://github.com/Kyant0/AndroidLiquidGlass)** by [Kyant0](https://github.com/Kyant0)（Apache-2.0 License）  
   参考了 `LiquidBottomTabs` 与 `DampedDragAnimation` 的按压膨胀、水平跟手拖选、速度耦合挤捏（Squash & Stretch）、前景图标联动放大及按压/离手弹簧（`stiffness = 300`）交互思路。

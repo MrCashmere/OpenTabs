@@ -4,5 +4,7 @@
   "description": "An ArkUI Ultra Thin floating tab bar.",
   "main": "Index.ets",
   "license": "Apache-2.0",
-  "dependencies": {}
+  "dependencies": {
+    "libopentabs_prism.so": "file:./src/main/cpp/types/libopentabs_prism"
+  }
 }
